@@ -1,5 +1,6 @@
-# Dependabot: μόνο τα GitHub Actions (το repo δεν έχει npm/pip εξαρτήσεις για το CI).
-# PRs προς `staging`; cooldown 7 ημέρες όπως σε όλο το fleet (semgrep dependabot-missing-cooldown).
+# Dependabot (GOV-REPO-02): every ecosystem of the repo - GitHub Actions, npm (tests/ui) and, where present, pip.
+# PRs target `staging`; 7-day cooldown as in the whole fleet (semgrep dependabot-missing-cooldown).
+# Minor/patch updates are grouped; majors stay single PRs for review.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -15,3 +16,43 @@ updates:
       - "ci"
     commit-message:
       prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "npm"   # tests/ui (Playwright + axe, test-only; the game itself ships no npm code)
+    directory: "/tests/ui"
+    target-branch: "staging"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+    groups:
+      npm-deps:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "pip"   # requirements.txt (the terminal version of the game)
+    directory: "/"
+    target-branch: "staging"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
